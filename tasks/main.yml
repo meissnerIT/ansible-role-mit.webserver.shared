@@ -1,0 +1,21 @@
+---
+- name: Copy update-facls
+  ansible.builtin.copy:
+    src: update-facls
+    dest: /usr/local/sbin/
+    mode: "0755"
+
+- name: Activate update-facls in cron.daily (link)
+  ansible.builtin.file:
+    src: ../../usr/local/sbin/update-facls
+    dest: /etc/cron.daily/local-update-facls
+    state: link
+
+- name: Copy sudoers configuration
+  ansible.builtin.copy:
+    src: sudoers.d/{{ item }}
+    dest: /etc/sudoers.d/
+    mode: "0440"
+    validate: visudo -cf %s
+  with_items:
+    - local-mit-webmaster-shared
